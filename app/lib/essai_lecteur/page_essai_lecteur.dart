@@ -8,12 +8,15 @@ import 'package:media_kit_video/media_kit_video.dart';
 
 import 'banc_essai.dart';
 
-/// Chemin d'une vidéo à ouvrir et à tester automatiquement au démarrage
-/// (`--dart-define=ESSAI_CHEMIN=/chemin/video.mp4`). Vide par défaut.
-const String _cheminAuto = String.fromEnvironment('ESSAI_CHEMIN');
+/// Chemin d'une vidéo à ouvrir et à tester automatiquement au démarrage,
+/// donné par la variable d'environnement `ESSAI_CHEMIN` (bureau) ou par
+/// `--dart-define=ESSAI_CHEMIN=...`. Vide par défaut : mode manuel.
+final String _cheminAuto = const String.fromEnvironment('ESSAI_CHEMIN').isNotEmpty
+    ? const String.fromEnvironment('ESSAI_CHEMIN')
+    : (Platform.environment['ESSAI_CHEMIN'] ?? '');
 
-/// Si vrai, l'application se ferme à la fin du banc d'essai automatique.
-const bool _quitterApresEssai = bool.fromEnvironment('ESSAI_QUITTER');
+/// Si `ESSAI_QUITTER=1`, l'application se ferme à la fin du banc d'essai.
+final bool _quitterApresEssai = Platform.environment['ESSAI_QUITTER'] == '1';
 
 /// Formate une durée en hh:mm:ss.
 String formaterDuree(Duration d) {

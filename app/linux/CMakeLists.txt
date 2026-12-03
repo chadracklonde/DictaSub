@@ -5,6 +5,12 @@ project(runner LANGUAGES CXX)
 # The name of the executable created for the application. Change this to change
 # the on-disk name of your application.
 set(BINARY_NAME "dictasub")
+
+# media_kit_libs_linux télécharge mimalloc depuis GitHub à la compilation ;
+# cette option documentée du plugin évite ce téléchargement (utile en
+# intégration continue ou derrière un pare-feu). Linux n'est pas une cible de
+# livraison de DictaSub : il ne sert qu'aux essais de charge.
+set(MIMALLOC_USE_STATIC_LIBS OFF CACHE BOOL "" FORCE)
 # The unique GTK application identifier for this application. See:
 # https://wiki.gnome.org/HowDoI/ChooseApplicationID
 set(APPLICATION_ID "dev.dictasub.dictasub")

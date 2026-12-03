@@ -77,7 +77,12 @@ class BancEssai {
       final t = Stopwatch()..start();
       final arrive = Completer<void>();
       final s = player.stream.position.listen((p) {
-        if ((p - cible).abs() < const Duration(seconds: 2) && !arrive.isCompleted) {
+        // mpv annonce la cible dès la commande de saut : on attend que la
+        // lecture ait réellement repris (0,5 s de vidéo décodée après la cible).
+        final ecart = p - cible;
+        if (ecart >= const Duration(milliseconds: 500) &&
+            ecart < const Duration(seconds: 5) &&
+            !arrive.isCompleted) {
           arrive.complete();
         }
       });
@@ -101,6 +106,22 @@ class BancEssai {
       'p95_ms': pct(0.95),
       'max_ms': delais.isEmpty ? -1 : delais.last,
     });
+
+    // Lecture accélérée (16x) pendant 120 s : environ 32 min de vidéo
+    // parcourues, pour voir si la mémoire monte avec la durée lue.
+    await player.seek(Duration.zero);
+    await player.setRate(16);
+    final echantillons = <String>[];
+    for (var i = 0; i < 4; i++) {
+      await Future<void>.delayed(const Duration(seconds: 30));
+      echantillons.add(memoireResidenteMo()?.toStringAsFixed(0) ?? '?');
+    }
+    _noter({
+      'etape': 'lecture_16x_120s',
+      'position_s': player.state.position.inSeconds,
+      'rss_toutes_30s_mo': echantillons,
+    });
+    await player.setRate(1);
 
     // Saut tout près de la fin, puis retour au début.
     await player.seek(d - const Duration(seconds: 20));
