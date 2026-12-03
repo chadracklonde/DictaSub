@@ -1,0 +1,12 @@
+name: edition
+description: Logique d'édition de la liste de sous-titres de DictaSub (Dart pur, sans interface).
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: ^3.5.0
+dependencies:
+  modele:
+    path: ../modele
+dev_dependencies:
+  lints: ^5.0.0
+  test: ^1.25.0
