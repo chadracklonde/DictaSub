@@ -1,0 +1,19 @@
+.dart_tool/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/
+
+# Secrets
+.env
+*.env
+*.keystore
+*.jks
+key.properties
+
+# Modèles et médias d'essai
+models/
+*.mp4
+*.mov
+*.wav
