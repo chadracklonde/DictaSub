@@ -148,7 +148,7 @@ PropositionDecoupage proposerDecoupage({
 // ---------------------------------------------------------------------------
 // Jetons
 
-enum _Fin { mot, clause, phrase }
+enum _Fin { abreviation, mot, clause, phrase }
 
 class _Jeton {
   _Jeton(this.texte, {required this.colle}) : longueur = texte.characters.length;
@@ -189,9 +189,11 @@ _Fin _classerFin(String mot) {
       // Initiale (« J. ») ou abréviation courante : pas une fin de phrase.
       if (radical.characters.length == 1 &&
           radical.toLowerCase() != radical.toUpperCase()) {
-        return _Fin.clause;
+        return _Fin.abreviation;
       }
-      if (_abreviations.contains(radical.toLowerCase())) return _Fin.clause;
+      if (_abreviations.contains(radical.toLowerCase())) {
+        return _Fin.abreviation;
+      }
     }
     return _Fin.phrase;
   }
@@ -201,7 +203,9 @@ _Fin _classerFin(String mot) {
 
 List<_Jeton> _decouperEnJetons(String texte, int maxLigne) {
   final jetons = <_Jeton>[];
-  for (final mot in texte.split(_espaces)) {
+  for (final brut in texte.split(_espaces)) {
+    // Une espace insécable isolée ou en bout de mot ne forme pas un mot.
+    final mot = brut.trim();
     if (mot.isEmpty) continue;
     final car = mot.characters;
     if (car.length <= maxLigne) {
@@ -298,6 +302,7 @@ String _mettreEnLignes(List<_Jeton> jetons, ConfigurationLisibilite config) {
           final fin = jetons[j - 1].fin;
           if (fin == _Fin.phrase) cout -= 60;
           if (fin == _Fin.clause) cout -= 30;
+          if (fin == _Fin.abreviation) cout += 200;
           if (jetons[j].colle) cout += 200; // éviter de couper un mot
         }
         if (cout < meilleur[l][j]) {
@@ -333,7 +338,8 @@ String _joindre(List<_Jeton> jetons, int i, int j) {
 
 const _coutSegment = 60;
 const _coutCoupureClause = 25;
-const _coutCoupureMot = 100;
+const _coutCoupureMot = 150;
+const _coutCoupureAbreviation = 400;
 const _coutCoupureMotLong = 400;
 const _coutOrphelin = 40;
 const _seuilOrphelin = 10;
@@ -369,6 +375,8 @@ List<List<int>> _regrouper(List<_Jeton> jetons, ConfigurationLisibilite config) 
               c += _coutCoupureClause;
             case _Fin.mot:
               c += _coutCoupureMot;
+            case _Fin.abreviation:
+              c += _coutCoupureAbreviation;
           }
         }
       }

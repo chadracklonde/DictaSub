@@ -45,7 +45,7 @@ ResultatRepartition repartirTemps({
 }) {
   final n = longueurs.length;
   final duree = finMs - debutMs;
-  assert(n >= 1 && duree >= n);
+  assert(n >= 1 && (n == 1 || duree >= n));
   final total = longueurs.fold<int>(0, (a, b) => a + b);
   final cumul = <int>[];
   var c = 0;
