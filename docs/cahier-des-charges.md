@@ -20,7 +20,14 @@ L'application permet de sous-titrer une vidéo à la voix : l'utilisateur écout
 | Vidéos | Souvent plus d'une heure ; filmées au téléphone ou issues d'une caméra ou d'un montage |
 | Sauvegarde et export | Sauvegarde automatique ; SRT et VTT |
 | Audio dicté | Gardé avec le projet |
-| Après la V1 | Incrustation dans la vidéo ; couper et fusionner les sous-titres |
+| Ordinateurs | Windows avec 8 Go de mémoire ou plus ; MacBook Apple (M1 ou plus) |
+| Transcription en ligne | Clé d'accès de Chadrack Londe, partagée avec quelques collègues de confiance, avec plafond de dépense |
+| Transfert entre appareils | Fichier projet à exporter et importer (V1) |
+| Dictée trop longue | Découpage proposé en plusieurs sous-titres, à valider |
+| Lisibilité | 2 lignes, 42 caractères par ligne, 17 caractères par seconde ; modifiable |
+| Installation Android | Fichier APK envoyé directement |
+| Import SRT | Dès la V1 |
+| Après la V1 | Incrustation dans la vidéo ; couper et fusionner manuellement les sous-titres |
 
 ## Contexte
 
@@ -51,7 +58,7 @@ Langues envisagées : français, anglais, swahili/kingwana. La connexion Interne
 | EF11 | Prévisualiser les sous-titres sur la vidéo | V1 |
 | EF12 | Corriger le texte au clavier en touchant un sous-titre, sans changer l'horodatage | V1 |
 | EF13 | Redicter en gardant l'horodatage | V1 |
-| EF14 | Couper et fusionner des sous-titres | Plus tard |
+| EF14 | Couper et fusionner manuellement des sous-titres | Plus tard |
 | EF15 | Sauvegarder et reprendre un projet, avec sauvegarde automatique | V1 |
 | EF16 | Exporter en SRT et VTT | V1 |
 | EF17 | Incruster les sous-titres dans la vidéo | Plus tard |
@@ -59,7 +66,11 @@ Langues envisagées : français, anglais, swahili/kingwana. La connexion Interne
 | EF19 | Vitesse de lecture réglable | V1 |
 | EF20 | Forme d'onde avec calage sur les silences | V1 |
 | EF21 | Raccourcis clavier et gros boutons tactiles | V1 |
-| EF22 | Alertes de lisibilité (vitesse de lecture, longueur des lignes) | V1 |
+| EF22 | Alertes de lisibilité (vitesse de lecture, longueur des lignes), aux limites réglables | V1 |
+| EF23 | Supprimer un sous-titre et annuler la dernière action | V1 |
+| EF24 | Exporter et importer un fichier projet (textes, temps, audios dictés), sans la vidéo, qui est rattachée à nouveau sur l'autre appareil | V1 |
+| EF25 | Proposer le découpage d'une dictée trop longue en plusieurs sous-titres, à l'intérieur du passage écouté, et attendre la validation | V1 |
+| EF26 | Importer un fichier SRT existant pour le corriger ou le redicter, en gardant ses temps | V1 |
 
 ### Idées pour la suite
 
@@ -92,8 +103,10 @@ Le sous-titre prend les temps du passage écouté ; le moment et la durée de la
 - Une coupure réseau ne fait perdre ni l'audio dicté ni le segment.
 - La vidéo reste sur l'appareil ; seul l'audio dicté peut être envoyé, et le mode local peut être imposé.
 - Interface en français, raccourcis clavier et commandes tactiles.
+- La clé d'accès est saisie dans l'application et gardée dans le stockage sécurisé de l'appareil ; elle ne figure ni dans le code, ni dans le dépôt, ni dans un fichier projet.
+- Android : installation et mises à jour par fichier APK.
 
-## Critères d'acceptation (seuils à valider)
+## Critères d'acceptation (validés)
 
 - 50 segments de test : toutes les bornes conformes à 0,3 s près.
 - 20 coupures réseau : aucune dictée perdue, bascule locale en moins de 10 s.
@@ -102,6 +115,9 @@ Le sous-titre prend les temps du passage écouté ; le moment et la durée de la
 - Précision mesurée sur 10 min par langue et par mode ; cible indicative de 90 % de mots corrects en français et anglais, en ligne, au calme.
 - Fichiers SRT/VTT lisibles dans deux lecteurs, avec accents et temps corrects.
 
-## Question ouverte
+## Points à fixer après les essais
 
-- Quels ordinateurs (Windows, MacBook, mémoire) seront utilisés ?
+- Seuil de précision en swahili et kingwana.
+- Montant du plafond de dépense, après vérification des tarifs.
+- Répartition des temps lors du découpage d'une longue dictée (pauses de la voix ou longueur du texte).
+- Version iPhone : à décider.

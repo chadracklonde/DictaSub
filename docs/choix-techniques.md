@@ -12,7 +12,7 @@ Propositions du 3 décembre 2026, à confirmer par des essais. Les prix et les c
 | Modèles locaux | PC modeste : small ; PC puissant ou Apple Silicon : large-v3-turbo ; Android : base ou small | Seuils à mesurer |
 | Dictée | Un clip audio par sous-titre, silences coupés | Calage indépendant du moteur ; casque conseillé |
 | Export | SRT et VTT ; incrustation avec FFmpeg après la V1, sur ordinateur d'abord | [Licences FFmpeg](https://ffmpeg.org/legal.html) à respecter |
-| Clés d'accès | Stockage sécurisé sur l'appareil ; serveur intermédiaire avec quotas si diffusion élargie | Aucune clé intégrée à l'application |
+| Clés d'accès | Clé partagée saisie dans l'app, stockage sécurisé, plafond de dépense ; serveur intermédiaire avec quotas si diffusion élargie | Aucune clé intégrée à l'application |
 | Stockage | Base SQLite locale (drift), clips audio en fichiers, vidéo référencée | Aucun cloud obligatoire |
 
 ## Risques
