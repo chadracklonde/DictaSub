@@ -1,0 +1,14 @@
+name: formats
+description: Formats d'échange de DictaSub (SRT, VTT, fichier projet). Dart pur, sans Flutter.
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: ^3.5.0
+dependencies:
+  modele:
+    path: ../modele
+  archive: ^4.0.0
+  crypto: ^3.0.0
+dev_dependencies:
+  test: ^1.25.0
+  lints: ^5.0.0
