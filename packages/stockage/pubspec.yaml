@@ -1,0 +1,17 @@
+name: stockage
+description: Stockage local de DictaSub (projets, sous-titres, clips audio) avec sauvegarde automatique.
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: ^3.5.0
+dependencies:
+  drift: ^2.20.0
+  sqlite3: ^2.4.0
+  path: ^1.9.0
+  modele:
+    path: ../modele
+dev_dependencies:
+  drift_dev: ^2.20.0
+  build_runner: ^2.4.0
+  test: ^1.25.0
+  lints: ^5.0.0
