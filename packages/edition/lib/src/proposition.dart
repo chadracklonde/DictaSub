@@ -109,7 +109,8 @@ Resultat resoudreConflit(Conflit conflit, Proposition p, Resolution resolution) 
         }
       }
       if (irreductibles.isNotEmpty) {
-        return Conflit(conflit.document, irreductibles, conflit.description, p);
+        return Conflit(conflit.document, conflit.concernes, conflit.description, p,
+            irreductibles: irreductibles);
       }
       return evaluer(p.avec(changes, '(en ajustant ${changes.length} voisin(s))'));
 
@@ -135,11 +136,14 @@ Resultat resoudreConflit(Conflit conflit, Proposition p, Resolution resolution) 
         }
       }
       if (irreductibles.isNotEmpty || debut >= fin) {
-        return Conflit(conflit.document, irreductibles.isEmpty ? conflit.concernes : irreductibles,
-            conflit.description, p);
+        return Conflit(conflit.document, conflit.concernes, conflit.description, p,
+            irreductibles: irreductibles.isEmpty ? conflit.concernes : irreductibles);
       }
       final r = evaluer(
           p.avec({original.id: original.avecTemps(debutMs: debut, finMs: fin)}, '(bornes réduites)'));
-      return r is Conflit ? Conflit(conflit.document, r.concernes, conflit.description, p) : r;
+      return r is Conflit
+          ? Conflit(conflit.document, conflit.concernes, conflit.description, p,
+              irreductibles: r.concernes)
+          : r;
   }
 }

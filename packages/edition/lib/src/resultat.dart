@@ -35,7 +35,8 @@ enum Resolution {
 
   /// Raccourcit les sous-titres voisins (leur fin ou leur début) pour libérer
   /// la place. Impossible si un voisin serait entièrement recouvert, coupé en
-  /// deux ou réduit à rien : le conflit est alors renvoyé, rien n'est appliqué.
+  /// deux ou réduit à rien : le conflit est alors renvoyé (avec ces voisins dans
+  /// `irreductibles`), rien n'est appliqué.
   ajusterVoisins,
 
   /// Raccourcit le sous-titre modifié ou inséré pour qu'il tienne dans la place
@@ -48,7 +49,8 @@ enum Resolution {
 /// choisit une [Resolution] via [resoudre], ou abandonne en ignorant ce
 /// résultat (le document de départ n'a pas changé).
 class Conflit extends Resultat {
-  Conflit(this.document, this.concernes, this.description, Proposition proposition)
+  Conflit(this.document, this.concernes, this.description, Proposition proposition,
+      {this.irreductibles = const []})
       : _proposition = proposition;
 
   /// Le document de départ, inchangé.
@@ -56,6 +58,11 @@ class Conflit extends Resultat {
 
   /// Les sous-titres existants qui seraient chevauchés, triés par début.
   final List<SousTitre> concernes;
+
+  /// Après une résolution par ajustement qui n'a pas pu aboutir : les sous-titres
+  /// de [concernes] qui ne peuvent pas être ajustés (recouverts en entier,
+  /// coupés en deux). Vide pour un conflit tout juste produit par une opération.
+  final List<SousTitre> irreductibles;
 
   /// Ce que l'opération voulait faire, en français.
   final String description;
@@ -70,7 +77,7 @@ class Conflit extends Resultat {
       ];
 
   /// Applique [resolution]. Renvoie un [Succes], ou un nouveau [Conflit]
-  /// (réduit aux sous-titres irréductibles) si cette résolution ne suffit pas,
+  /// (même [concernes], avec les [irreductibles]) si cette résolution ne suffit pas,
   /// ou un [Invalide] si elle ne s'applique pas à cette opération.
   Resultat resoudre(Resolution resolution) => resoudreConflit(this, _proposition, resolution);
 }
