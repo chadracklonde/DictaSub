@@ -44,6 +44,12 @@ dependencies:
     path: ../packages/modele
   horodatage:
     path: ../packages/horodatage
+  formats:
+    path: ../packages/formats
+  stockage:
+    path: ../packages/stockage
+  sqlite3_flutter_libs: ^0.5.0
+  path: ^1.9.0
   android_file_picker: ^2.2.2
   record: ^7.2.0
 
