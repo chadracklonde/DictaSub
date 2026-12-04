@@ -17,7 +17,7 @@ const String prefixePreferences = 'dictasub.pref.';
 /// Dépôt basé sur `shared_preferences` (fichier non chiffré : jamais de secret).
 class DepotPreferencesLocal implements DepotPreferences {
   DepotPreferencesLocal([SharedPreferencesAsync? magasin])
-      : _m = magasin ?? SharedPreferencesAsync();
+    : _m = magasin ?? SharedPreferencesAsync();
 
   final SharedPreferencesAsync _m;
 
@@ -42,21 +42,35 @@ class DepotPreferencesLocal implements DepotPreferences {
     return PreferencesDictaSub(
       lisibilite: ConfigurationLisibilite(
         maxLignes: _dans(lignes, BornesReglages.lignes, d.lisibilite.maxLignes),
-        maxCaracteresParLigne: _dans(car, BornesReglages.caracteresParLigne,
-            d.lisibilite.maxCaracteresParLigne),
+        maxCaracteresParLigne: _dans(
+          car,
+          BornesReglages.caracteresParLigne,
+          d.lisibilite.maxCaracteresParLigne,
+        ),
         maxCaracteresParSeconde: (cps != null && cps > 0)
             ? cps
             : d.lisibilite.maxCaracteresParSeconde,
       ),
       pasCourtS: _dans(
-          await _m.getInt(_pasCourt), BornesReglages.pasSecondes, d.pasCourtS),
+        await _m.getInt(_pasCourt),
+        BornesReglages.pasSecondes,
+        d.pasCourtS,
+      ),
       pasLongS: _dans(
-          await _m.getInt(_pasLong), BornesReglages.pasSecondes, d.pasLongS),
+        await _m.getInt(_pasLong),
+        BornesReglages.pasSecondes,
+        d.pasLongS,
+      ),
       rejeuS: _dans(
-          await _m.getInt(_rejeu), BornesReglages.rejeuSecondes, d.rejeuS),
-      modeDicter: ModeDictee.values.where((e) => e.name == mode).firstOrNull ??
+        await _m.getInt(_rejeu),
+        BornesReglages.rejeuSecondes,
+        d.rejeuS,
+      ),
+      modeDicter:
+          ModeDictee.values.where((e) => e.name == mode).firstOrNull ??
           d.modeDicter,
-      moteur: MoteurTranscription.values
+      moteur:
+          MoteurTranscription.values
               .where((e) => e.name == moteur)
               .firstOrNull ??
           d.moteur,

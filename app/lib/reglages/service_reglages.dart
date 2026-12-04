@@ -10,14 +10,18 @@ import 'preferences.dart';
 enum ResultatCle { enregistree, vide, caracteresInvalides, echecStockage }
 
 /// Pourquoi l'envoi de l'audio en ligne est refusé.
-enum MotifRefusEnLigne { localImpose, pasDeCle, plafondAtteint, depenseIllisible }
+enum MotifRefusEnLigne {
+  localImpose,
+  pasDeCle,
+  plafondAtteint,
+  depenseIllisible,
+}
 
 /// Décision du garde-fou avant tout envoi d'audio en ligne.
 class DecisionEnLigne {
-  const DecisionEnLigne.autorisee()
-      : autorise = true,
-        motif = null;
-  const DecisionEnLigne.refusee(MotifRefusEnLigne this.motif) : autorise = false;
+  const DecisionEnLigne.autorisee() : autorise = true, motif = null;
+  const DecisionEnLigne.refusee(MotifRefusEnLigne this.motif)
+    : autorise = false;
 
   final bool autorise;
   final MotifRefusEnLigne? motif;
@@ -34,9 +38,9 @@ class ServiceReglages extends ChangeNotifier {
     required DepotPreferences depot,
     required CoffreCle coffre,
     CompteurDepense? compteur,
-  })  : _depot = depot,
-        _coffre = coffre,
-        _compteur = compteur;
+  }) : _depot = depot,
+       _coffre = coffre,
+       _compteur = compteur;
 
   final DepotPreferences _depot;
   final CoffreCle _coffre;
@@ -156,7 +160,9 @@ class ServiceReglages extends ChangeNotifier {
       case EtatPlafond.atteint:
         return const DecisionEnLigne.refusee(MotifRefusEnLigne.plafondAtteint);
       case EtatPlafond.illisible:
-        return const DecisionEnLigne.refusee(MotifRefusEnLigne.depenseIllisible);
+        return const DecisionEnLigne.refusee(
+          MotifRefusEnLigne.depenseIllisible,
+        );
       case EtatPlafond.aucun:
       case EtatPlafond.sousLePlafond:
         return const DecisionEnLigne.autorisee();

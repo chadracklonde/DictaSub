@@ -57,17 +57,17 @@ class PreferencesDictaSub {
     MoteurTranscription? moteur,
     double? plafondDepense,
     bool sansPlafond = false,
-  }) =>
-      PreferencesDictaSub(
-        lisibilite: lisibilite ?? this.lisibilite,
-        pasCourtS: pasCourtS ?? this.pasCourtS,
-        pasLongS: pasLongS ?? this.pasLongS,
-        rejeuS: rejeuS ?? this.rejeuS,
-        modeDicter: modeDicter ?? this.modeDicter,
-        moteur: moteur ?? this.moteur,
-        plafondDepense:
-            sansPlafond ? null : (plafondDepense ?? this.plafondDepense),
-      );
+  }) => PreferencesDictaSub(
+    lisibilite: lisibilite ?? this.lisibilite,
+    pasCourtS: pasCourtS ?? this.pasCourtS,
+    pasLongS: pasLongS ?? this.pasLongS,
+    rejeuS: rejeuS ?? this.rejeuS,
+    modeDicter: modeDicter ?? this.modeDicter,
+    moteur: moteur ?? this.moteur,
+    plafondDepense: sansPlafond
+        ? null
+        : (plafondDepense ?? this.plafondDepense),
+  );
 
   @override
   bool operator ==(Object other) =>
@@ -81,6 +81,13 @@ class PreferencesDictaSub {
       other.plafondDepense == plafondDepense;
 
   @override
-  int get hashCode => Object.hash(lisibilite, pasCourtS, pasLongS, rejeuS,
-      modeDicter, moteur, plafondDepense);
+  int get hashCode => Object.hash(
+    lisibilite,
+    pasCourtS,
+    pasLongS,
+    rejeuS,
+    modeDicter,
+    moteur,
+    plafondDepense,
+  );
 }

@@ -41,8 +41,12 @@ SharedPreferencesAsync nouveauMagasin() {
   return SharedPreferencesAsync();
 }
 
-({ServiceReglages service, CoffreCleMemoire coffre, SharedPreferencesAsync magasin})
-    creerService({CompteurDepense? compteur, SharedPreferencesAsync? magasin}) {
+({
+  ServiceReglages service,
+  CoffreCleMemoire coffre,
+  SharedPreferencesAsync magasin,
+})
+creerService({CompteurDepense? compteur, SharedPreferencesAsync? magasin}) {
   final m = magasin ?? nouveauMagasin();
   final coffre = CoffreCleMemoire();
   return (

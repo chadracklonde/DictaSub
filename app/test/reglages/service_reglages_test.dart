@@ -34,16 +34,21 @@ void main() {
     test('persistées puis relues par un nouveau service', () async {
       final c = creerService();
       await c.service.charger();
-      await c.service.modifier(c.service.preferences.copieAvec(
-        lisibilite: const ConfigurationLisibilite(
-            maxLignes: 3, maxCaracteresParLigne: 35, maxCaracteresParSeconde: 15),
-        pasCourtS: 3,
-        pasLongS: 20,
-        rejeuS: 8,
-        modeDicter: ModeDictee.basculer,
-        moteur: MoteurTranscription.localImpose,
-        plafondDepense: 12.5,
-      ));
+      await c.service.modifier(
+        c.service.preferences.copieAvec(
+          lisibilite: const ConfigurationLisibilite(
+            maxLignes: 3,
+            maxCaracteresParLigne: 35,
+            maxCaracteresParSeconde: 15,
+          ),
+          pasCourtS: 3,
+          pasLongS: 20,
+          rejeuS: 8,
+          modeDicter: ModeDictee.basculer,
+          moteur: MoteurTranscription.localImpose,
+          plafondDepense: 12.5,
+        ),
+      );
       final autre = ServiceReglages(
         depot: DepotPreferencesLocal(c.magasin),
         coffre: CoffreCleMemoire(),
@@ -76,11 +81,15 @@ void main() {
       final c = creerService();
       await c.service.charger();
       await c.service.modifier(
-          c.service.preferences.copieAvec(plafondDepense: 5));
-      await c.service
-          .modifier(c.service.preferences.copieAvec(sansPlafond: true));
-      expect(await c.magasin.getDouble('${prefixePreferences}transcription.plafond'),
-          isNull);
+        c.service.preferences.copieAvec(plafondDepense: 5),
+      );
+      await c.service.modifier(
+        c.service.preferences.copieAvec(sansPlafond: true),
+      );
+      expect(
+        await c.magasin.getDouble('${prefixePreferences}transcription.plafond'),
+        isNull,
+      );
     });
   });
 
@@ -88,10 +97,16 @@ void main() {
     test('enregistrée dans le coffre, jamais dans les préférences', () async {
       final c = creerService();
       await c.service.charger();
-      await c.service.modifier(c.service.preferences.copieAvec(
-          moteur: MoteurTranscription.enLigne, plafondDepense: 10));
-      expect(await c.service.enregistrerCle('  $cleFactice  '),
-          ResultatCle.enregistree);
+      await c.service.modifier(
+        c.service.preferences.copieAvec(
+          moteur: MoteurTranscription.enLigne,
+          plafondDepense: 10,
+        ),
+      );
+      expect(
+        await c.service.enregistrerCle('  $cleFactice  '),
+        ResultatCle.enregistree,
+      );
       expect(c.service.aCle, isTrue);
       expect(await c.coffre.lire(), cleFactice);
       expect(await c.service.cleAcces(), cleFactice);
@@ -101,12 +116,17 @@ void main() {
       expect(cles, isNotEmpty);
       for (final k in cles) {
         expect(k.contains(cleFactice), isFalse, reason: 'clé de préférence $k');
-        expect(k.startsWith(prefixePreferences), isTrue,
-            reason: 'préférence hors préfixe : $k');
+        expect(
+          k.startsWith(prefixePreferences),
+          isTrue,
+          reason: 'préférence hors préfixe : $k',
+        );
       }
       final tout = await c.magasin.getAll();
-      expect(jsonEncode(tout.map((k, v) => MapEntry(k, v.toString()))),
-          isNot(contains(cleFactice)));
+      expect(
+        jsonEncode(tout.map((k, v) => MapEntry(k, v.toString()))),
+        isNot(contains(cleFactice)),
+      );
     });
 
     test('effacer retire la clé du coffre', () async {
@@ -130,23 +150,34 @@ void main() {
       final c = creerService();
       await c.service.charger();
       expect(await c.service.enregistrerCle('   '), ResultatCle.vide);
-      expect(await c.service.enregistrerCle('abc def'),
-          ResultatCle.caracteresInvalides);
-      expect(await c.service.enregistrerCle('clé-accentuée'),
-          ResultatCle.caracteresInvalides);
-      expect(await c.service.enregistrerCle('a' * 600),
-          ResultatCle.caracteresInvalides);
+      expect(
+        await c.service.enregistrerCle('abc def'),
+        ResultatCle.caracteresInvalides,
+      );
+      expect(
+        await c.service.enregistrerCle('clé-accentuée'),
+        ResultatCle.caracteresInvalides,
+      );
+      expect(
+        await c.service.enregistrerCle('a' * 600),
+        ResultatCle.caracteresInvalides,
+      );
       expect(c.service.aCle, isFalse);
     });
 
-    test('une panne du coffre ne renvoie aucun texte contenant la clé', () async {
-      final s = ServiceReglages(
-          depot: DepotPreferencesLocal(nouveauMagasin()), coffre: CoffreEnPanne());
-      final r = await s.enregistrerCle(cleFactice);
-      expect(r, ResultatCle.echecStockage);
-      expect(r.name, isNot(contains(cleFactice)));
-      expect(s.aCle, isFalse);
-    });
+    test(
+      'une panne du coffre ne renvoie aucun texte contenant la clé',
+      () async {
+        final s = ServiceReglages(
+          depot: DepotPreferencesLocal(nouveauMagasin()),
+          coffre: CoffreEnPanne(),
+        );
+        final r = await s.enregistrerCle(cleFactice);
+        expect(r, ResultatCle.echecStockage);
+        expect(r.name, isNot(contains(cleFactice)));
+        expect(s.aCle, isFalse);
+      },
+    );
 
     test('la clé n’apparaît dans aucun fichier projet exporté', () async {
       final c = creerService();
@@ -158,19 +189,32 @@ void main() {
         langues: const ['fr', 'sw'],
         sousTitres: const [
           SousTitre(
-              id: 'a',
-              debutMs: 0,
-              finMs: 2000,
-              texte: 'Bonjour',
-              clipAudio: 'a.wav'),
+            id: 'a',
+            debutMs: 0,
+            finMs: 2000,
+            texte: 'Bonjour',
+            clipAudio: 'a.wav',
+          ),
         ],
-        video: const ReferenceVideo(nom: 'v.mp4', tailleOctets: 10, dureeMs: 5000),
+        video: const ReferenceVideo(
+          nom: 'v.mp4',
+          tailleOctets: 10,
+          dureeMs: 5000,
+        ),
       );
-      final octets = exporterProjet(projet, {'a.wav': Uint8List.fromList([1, 2, 3])});
+      final octets = exporterProjet(projet, {
+        'a.wav': Uint8List.fromList([1, 2, 3]),
+      });
 
-      expect(latin1.decode(octets, allowInvalid: true), isNot(contains(cleFactice)));
+      expect(
+        latin1.decode(octets, allowInvalid: true),
+        isNot(contains(cleFactice)),
+      );
       for (final f in ZipDecoder().decodeBytes(octets).files) {
-        final contenu = latin1.decode(f.content as List<int>, allowInvalid: true);
+        final contenu = latin1.decode(
+          f.content as List<int>,
+          allowInvalid: true,
+        );
         expect(contenu, isNot(contains(cleFactice)), reason: f.name);
         expect(f.name, isNot(contains(cleFactice)));
       }
@@ -180,23 +224,34 @@ void main() {
   group('garde-fou de dépense', () {
     test('évaluerPlafond', () {
       expect(evaluerPlafond(), EtatPlafond.aucun);
-      expect(evaluerPlafond(plafond: 10, depense: 9.99), EtatPlafond.sousLePlafond);
+      expect(
+        evaluerPlafond(plafond: 10, depense: 9.99),
+        EtatPlafond.sousLePlafond,
+      );
       expect(evaluerPlafond(plafond: 10, depense: 10), EtatPlafond.atteint);
       expect(evaluerPlafond(plafond: 10, depense: 11), EtatPlafond.atteint);
       expect(evaluerPlafond(plafond: 10), EtatPlafond.illisible);
-      expect(evaluerPlafond(plafond: 10, depense: double.nan), EtatPlafond.illisible);
+      expect(
+        evaluerPlafond(plafond: 10, depense: double.nan),
+        EtatPlafond.illisible,
+      );
     });
 
-    Future<ServiceReglages> pret(
-        {MoteurTranscription moteur = MoteurTranscription.automatique,
-        double? plafond,
-        CompteurDepense? compteur,
-        bool cle = true}) async {
+    Future<ServiceReglages> pret({
+      MoteurTranscription moteur = MoteurTranscription.automatique,
+      double? plafond,
+      CompteurDepense? compteur,
+      bool cle = true,
+    }) async {
       final c = creerService(compteur: compteur);
       if (cle) await c.coffre.ecrire(cleFactice);
       await c.service.charger();
-      await c.service.modifier(c.service.preferences
-          .copieAvec(moteur: moteur, plafondDepense: plafond));
+      await c.service.modifier(
+        c.service.preferences.copieAvec(
+          moteur: moteur,
+          plafondDepense: plafond,
+        ),
+      );
       return c.service;
     }
 
@@ -229,14 +284,20 @@ void main() {
       expect(s.etatPlafond, EtatPlafond.atteint);
     });
 
-    test('compteur en panne ou absent avec plafond : refus par prudence',
-        () async {
-      final panne = await pret(plafond: 5, compteur: CompteurFactice(null));
-      expect((await panne.peutEnvoyerEnLigne()).motif,
-          MotifRefusEnLigne.depenseIllisible);
-      final absent = await pret(plafond: 5);
-      expect((await absent.peutEnvoyerEnLigne()).motif,
-          MotifRefusEnLigne.depenseIllisible);
-    });
+    test(
+      'compteur en panne ou absent avec plafond : refus par prudence',
+      () async {
+        final panne = await pret(plafond: 5, compteur: CompteurFactice(null));
+        expect(
+          (await panne.peutEnvoyerEnLigne()).motif,
+          MotifRefusEnLigne.depenseIllisible,
+        );
+        final absent = await pret(plafond: 5);
+        expect(
+          (await absent.peutEnvoyerEnLigne()).motif,
+          MotifRefusEnLigne.depenseIllisible,
+        );
+      },
+    );
   });
 }
