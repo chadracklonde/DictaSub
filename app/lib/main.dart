@@ -15,6 +15,7 @@ import 'reglages/service_reglages.dart';
 import 'onde/onde_du_projet.dart';
 import 'theme/theme_dictasub.dart';
 import 'transcription/fournisseur_moteur.dart';
+import 'transcription/moteur_scribe.dart';
 
 /// Assemble les vraies implémentations. La clé d'API n'est lue nulle part
 /// ici : elle est saisie dans les Réglages (stockage sécurisé) et ne sera
@@ -35,9 +36,12 @@ Future<DependancesApp> assembler() async {
     selecteurDocument: const SelecteurDocumentFilePicker(),
     reglages: reglages,
     ecriture: const EcritureExportAppareil(),
-    // Aucun moteur tant que le LOT 6 n'est pas livré : les sous-titres sont
-    // posés avec leur audio, le texte s'écrit au clavier.
-    transcripteur: TranscripteurSelonReglages(reglages: reglages),
+    // Moteur en ligne : Scribe (clé saisie dans les Réglages). Pas encore de
+    // moteur local : sans clé ni réseau, le texte s'écrit au clavier.
+    transcripteur: TranscripteurSelonReglages(
+      reglages: reglages,
+      enLigne: MoteurScribe(reglages: reglages),
+    ),
     creerLecture: creerControleurMediaKit,
     creerEnregistreur: EnregistreurRecord.new,
     // Forme d'onde réelle : extraction en tâche de fond, cache dans le projet.

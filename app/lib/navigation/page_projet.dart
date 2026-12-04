@@ -173,7 +173,7 @@ class _EtatPageProjet extends State<PageProjet> with WidgetsBindingObserver {
       transcripteur: d.transcripteur,
       onde: onde,
       configLisibilite: prefs.lisibilite,
-      langue: ouvert.resume.langueSource,
+      langue: ouvert.resume.langueCible ?? ouvert.resume.langueSource,
       edition: Edition(Document.depuis(ouvert.sousTitres)),
       surDocument: sauvegarde.documentChange,
     );
@@ -371,7 +371,8 @@ class _EtatPageProjet extends State<PageProjet> with WidgetsBindingObserver {
       idSousTitre: id,
       transcripteur: TranscripteurPourCorriger(
         _d.transcripteur,
-        langue: _ouvert?.resume.langueSource,
+        langue:
+            _ouvert?.resume.langueCible ?? _ouvert?.resume.langueSource,
       ),
       dictee: dictee,
       config: prefs.lisibilite,
