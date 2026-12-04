@@ -43,6 +43,7 @@ dependencies:
   modele:
     path: ../packages/modele
   android_file_picker: ^2.2.2
+  record: ^7.2.0
 
 dev_dependencies:
   flutter_test:
