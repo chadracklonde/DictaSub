@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:media_kit/media_kit.dart';
 
 import 'ecran_prototype.dart';
+import 'theme/theme_dictasub.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -18,10 +19,7 @@ class DictaSubApp extends StatelessWidget {
     return MaterialApp(
       title: 'DictaSub',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
-        useMaterial3: true,
-      ),
+      theme: themeDictaSub(),
       home: const EcranPrototype(),
     );
   }
