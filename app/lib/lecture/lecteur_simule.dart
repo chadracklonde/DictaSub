@@ -29,6 +29,9 @@ class LecteurSimule implements LecteurVideo {
   int positionCourante = 0;
   bool libere = false;
 
+  /// Dernière vitesse demandée.
+  double vitesse = 1.0;
+
   @override
   Stream<int> get positionMs => _position.stream;
   @override
@@ -63,6 +66,11 @@ class LecteurSimule implements LecteurVideo {
     sauts.add(ms);
     positionCourante = ms;
     if (repondreAuxSauts) _position.add(ms);
+  }
+
+  @override
+  Future<void> reglerVitesse(double v) async {
+    vitesse = v;
   }
 
   // --- Commandes de test ---------------------------------------------------

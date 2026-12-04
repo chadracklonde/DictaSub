@@ -47,6 +47,9 @@ class LecteurMediaKit implements LecteurVideo {
   Future<void> allerA(int ms) => _lecteur.seek(Duration(milliseconds: ms));
 
   @override
+  Future<void> reglerVitesse(double vitesse) => _lecteur.setRate(vitesse);
+
+  @override
   Widget construireVideo(BuildContext context) =>
       Video(controller: _video, controls: NoVideoControls);
 
