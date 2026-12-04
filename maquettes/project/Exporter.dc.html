@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Exporter</title><script src="./support.js"></script></head>
+<body><x-dc><helmet><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap"><style>body{margin:0}a{color:#9cf}a:hover{color:#cdf}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}</style></helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;background:#0f1115;color:#f2f4f7;font-family:Inter,system-ui,sans-serif;font-size:14px">
+<div style="height:60px;flex:none;display:flex;align-items:center;gap:8px;padding:0 12px">
+<button type="button" aria-label="Retour" style="width:44px;height:44px;font-size:22px">←</button>
+<h1 style="margin:0;font-size:18px">Exporter</h1>
+</div>
+<div style="flex:1;min-height:0;overflow:auto;padding:4px 16px;display:flex;flex-direction:column;gap:12px">
+<div style="font-size:12px;color:#a7aebb">Vidéo exemple · 128 sous-titres (données fictives)</div>
+<button type="button" style="flex:none;min-height:56px;text-align:left;padding:10px 14px;border-radius:12px;border:1px solid #ffd27a;display:flex;flex-direction:column;gap:3px"><span style="font-weight:600;color:#ffd27a">3 alertes de lisibilité</span><span style="font-size:12px;color:#a7aebb">Voir et corriger avant d’exporter (facultatif)</span></button>
+<div role="group" aria-label="Contenu à exporter" style="display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{ choices }}" as="c" hint-placeholder-count="3"><button type="button" onClick="{{ c.pick }}" aria-pressed="{{ c.on }}" style="min-height:68px;text-align:left;padding:10px 14px;border-radius:12px;background:#1a1d23;border:2px solid {{ c.border }};display:flex;flex-direction:column;gap:4px"><span style="font-size:15px;font-weight:600">{{ c.name }}</span><span style="font-size:12px;line-height:16px;color:#a7aebb">{{ c.detail }}</span></button></sc-for>
+</div>
+<div style="padding:12px;border-radius:12px;background:#1a1d23;display:flex;flex-direction:column;gap:8px">
+<div style="font-weight:600">Décaler tous les sous-titres</div>
+<div style="display:flex;align-items:center"><button type="button" onClick="{{ minus }}" aria-label="Avancer de 0,1 seconde" style="width:56px;height:44px;border-radius:10px;border:1px solid #3a404c;font-size:20px">−</button><div style="flex:1;text-align:center;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums">{{ offset }}</div><button type="button" onClick="{{ plus }}" aria-label="Retarder de 0,1 seconde" style="width:56px;height:44px;border-radius:10px;border:1px solid #3a404c;font-size:20px">+</button></div>
+</div>
+<sc-if value="{{ done }}" hint-placeholder-val="{{ false }}"><div role="status" style="font-size:13px;color:#5ec8b8;line-height:19px">{{ message }}</div></sc-if>
+</div>
+<div style="flex:none;padding:12px 16px 16px;background:#15181e;border-top:1px solid #2c313b;display:flex">
+<button type="button" onClick="{{ run }}" style="flex:1;height:56px;border-radius:28px;background:#5ec8b8;color:#06231f;font-size:17px;font-weight:700">{{ action }}</button>
+</div>
+</div></x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { choice:'srt', offset:0, done:false };
+renderVals() {
+var self = this, s = this.state;
+var list = [['srt','Sous-titres SRT','Le format le plus répandu'],['vtt','Sous-titres VTT','Pour les vidéos sur le web'],['projet','Fichier projet','Textes, temps et audios dictés, pour continuer sur un autre appareil. Sans la vidéo ni la clé d’accès.']];
+var current = list.filter(function (x) { return x[0] === s.choice; })[0];
+var v = (s.offset > 0 ? '+' : '') + s.offset.toFixed(1).replace('.', ',') + ' s';
+var shift = function (d) { self.setState({ offset:Math.round((s.offset + d) * 10) / 10, done:false }); };
+return {
+choices: list.map(function (x) { var on = s.choice === x[0]; return { name:x[1], detail:x[2], on:on, border: on ? '#5ec8b8' : '#1a1d23', pick: function () { self.setState({ choice:x[0], done:false }); } }; }),
+offset:v, minus: function () { shift(-0.1); }, plus: function () { shift(0.1); },
+action: s.choice === 'projet' ? 'Exporter le projet' : 'Exporter en ' + s.choice.toUpperCase(),
+run: function () { self.setState({ done:true }); }, done:s.done, message: current[1] + ' prêt à enregistrer ou partager (simulation).'
+};
+}
+}
+</script></body></html>

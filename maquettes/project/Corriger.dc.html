@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Corriger un sous-titre</title><script src="./support.js"></script></head>
+<body><x-dc><helmet><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap"><style>body{margin:0}a{color:#9cf}a:hover{color:#cdf}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}</style></helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;overflow:hidden;display:flex;flex-direction:column;background:#0f1115;color:#f2f4f7;font-family:Inter,system-ui,sans-serif;font-size:14px">
+<div style="height:60px;flex:none;display:flex;align-items:center;gap:8px;padding:0 12px">
+<button type="button" aria-label="Retour" style="width:44px;height:44px;font-size:22px">←</button>
+<h1 style="margin:0;flex:1;font-size:17px">Corriger</h1>
+<button type="button" onClick="{{ undo }}" style="height:44px;padding:0 14px;border-radius:12px;border:1px solid #3a404c;font-weight:600;color:{{ undoColor }}">Annuler l’action</button>
+</div>
+<div style="height:150px;flex:none;position:relative;background:repeating-linear-gradient(45deg,#1a1d23 0 12px,#1e222a 12px 24px);display:flex;align-items:center;justify-content:center;color:#a7aebb;font-size:13px">Zone vidéo (substitut)</div>
+<div style="flex:1;min-height:0;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px">
+
+<sc-if value="{{ present }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;justify-content:space-between">
+<sc-for list="{{ bounds }}" as="b" hint-placeholder-count="2"><div style="display:flex;align-items:center;width:178px;background:#1a1d23;border-radius:10px"><button type="button" onClick="{{ b.minus }}" aria-label="{{ b.name }} moins 0,1 seconde" style="width:44px;height:44px;font-size:20px">−</button><div style="flex:1;text-align:center;font-size:12px;line-height:15px"><span style="color:#a7aebb">{{ b.name }}</span><br>{{ b.value }}</div><button type="button" onClick="{{ b.plus }}" aria-label="{{ b.name }} plus 0,1 seconde" style="width:44px;height:44px;font-size:20px">+</button></div></sc-for>
+</div>
+<label for="txt" style="font-size:12px;color:#a7aebb">Texte du sous-titre</label>
+<textarea id="txt" value="{{ text }}" onChange="{{ change }}" style="flex:none;height:96px;box-sizing:border-box;resize:none;padding:10px;border-radius:10px;border:2px solid #5ec8b8;background:#1a1d23;color:#f2f4f7;font-family:inherit;font-size:15px;line-height:21px"></textarea>
+<div style="display:flex;gap:8px">
+<sc-for list="{{ stats }}" as="st" hint-placeholder-count="2"><div style="flex:1;padding:8px 10px;border-radius:10px;background:#1a1d23"><div style="font-size:11px;color:#a7aebb">{{ st.name }}</div><div style="font-size:15px;font-weight:600;color:{{ st.color }}">{{ st.value }}</div></div></sc-for>
+</div>
+<sc-if value="{{ tooFast }}" hint-placeholder-val="{{ false }}"><div style="font-size:12px;color:#ffd27a">Lecture trop rapide : raccourcissez le texte ou prolongez la fin.</div></sc-if>
+<sc-if value="{{ tooLong }}" hint-placeholder-val="{{ true }}">
+<div style="flex:none;padding:12px;border-radius:12px;border:1px solid #ffd27a;display:flex;flex-direction:column;gap:8px">
+<div style="font-weight:600;color:#ffd27a">Texte trop long : découpage proposé</div>
+<sc-for list="{{ parts }}" as="part" hint-placeholder-count="2"><div style="padding:8px 10px;border-radius:8px;background:#1a1d23"><div style="font-size:11px;color:#a7aebb">{{ part.time }}</div><div style="line-height:19px">{{ part.text }}</div></div></sc-for>
+<button type="button" onClick="{{ accept }}" style="height:46px;border-radius:12px;background:#ffd27a;color:#2a1d00;font-weight:700">Accepter le découpage</button>
+</div>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{ result }}" hint-placeholder-val="{{ false }}"><div role="status" style="padding:16px;border-radius:12px;background:#1a1d23;line-height:21px">{{ message }}</div></sc-if>
+</div>
+<div style="flex:none;padding:10px 12px 14px;display:flex;gap:8px;background:#15181e;border-top:1px solid #2c313b">
+<button type="button" onClick="{{ remove }}" style="width:110px;height:52px;border-radius:14px;border:1px solid #ff5a5f;color:#ff8a8e;font-weight:600">Supprimer</button>
+<button type="button" onClick="{{ redo }}" style="flex:1;height:52px;border-radius:14px;background:#5ec8b8;color:#06231f;font-weight:700;font-size:16px">Redicter</button>
+</div>
+</div></x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { start:30.0, end:40.0, text:'Voici une phrase fictive assez longue pour dépasser deux lignes, afin de montrer comment l’application propose de la découper.', mode:'edit', history:[] };
+fmt(t) { var m = Math.floor(t / 60), s = (t - m * 60).toFixed(1); return '0' + m + ':' + (s < 10 ? '0' : '') + s.replace('.', ','); }
+save(next) { var s = this.state; next.history = s.history.concat([{ start:s.start, end:s.end, text:s.text, mode:s.mode }]); this.setState(next); }
+split() {
+var s = this.state, words = s.text.split(' '), a = '';
+while (words.length && (a + words[0]).length <= s.text.length / 2) a += (a ? ' ' : '') + words.shift();
+var b = words.join(' '), mid = Math.round((s.start + (s.end - s.start) * a.length / Math.max(1, s.text.length)) * 10) / 10;
+return [{ time:this.fmt(s.start) + ' → ' + this.fmt(mid), text:a }, { time:this.fmt(mid) + ' → ' + this.fmt(s.end), text:b }];
+}
+nudge(k, d) { var s = this.state, v = Math.round((s[k] + d) * 10) / 10, a = k === 'start' ? v : s.start, b = k === 'end' ? v : s.end; if (a < 0 || b - a < 0.5) return; this.save({ start:a, end:b }); }
+renderVals() {
+var self = this, s = this.state, cps = Math.round(s.text.length / (s.end - s.start)), long = s.text.length > 84, edit = s.mode === 'edit';
+var messages = { deleted:'Sous-titre supprimé. Touchez « Annuler l’action » pour le retrouver.', split:'Le passage contient maintenant deux sous-titres (simulation).', redo:'Écran de dictée : les temps de ce sous-titre sont conservés (simulation).' };
+return {
+present:edit, result:!edit, message:messages[s.mode] || '', text:s.text, tooLong: edit && long, tooFast: edit && cps > 17,
+bounds: [['Début','start'],['Fin','end']].map(function (k) { return { name:k[0], value:self.fmt(s[k[1]]), minus: function () { self.nudge(k[1], -0.1); }, plus: function () { self.nudge(k[1], 0.1); } }; }),
+stats: [{ name:'Caractères (84 au plus)', value:String(s.text.length), color: long ? '#ffd27a' : '#f2f4f7' }, { name:'Car. par seconde (17)', value:String(cps), color: cps > 17 ? '#ffd27a' : '#f2f4f7' }],
+parts: this.split(),
+change: function (e) { self.save({ text:e.target.value }); },
+accept: function () { self.save({ mode:'split' }); },
+remove: function () { if (s.mode !== 'deleted') self.save({ mode:'deleted' }); },
+redo: function () { if (edit) self.save({ mode:'redo' }); },
+undoColor: s.history.length ? '#f2f4f7' : '#6f7787',
+undo: function () { if (!s.history.length) return; var p = s.history[s.history.length - 1]; self.setState({ start:p.start, end:p.end, text:p.text, mode:p.mode, history:s.history.slice(0, -1) }); }
+};
+}
+}
+</script></body></html>
