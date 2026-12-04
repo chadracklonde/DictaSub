@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:lisibilite/lisibilite.dart';
 import 'package:modele/modele.dart';
 
+import '../principal/transcripteur.dart' show MoteurNonConfigure;
 import 'format_temps.dart';
 import 'transcripteur.dart';
 
@@ -395,9 +396,11 @@ class ControleurCorriger extends ChangeNotifier {
     } catch (e) {
       if (jeton != _jeton || _elimine) return;
       _transcription = false;
-      _erreurRedictee =
-          'La transcription a échoué. Votre dictée est conservée : '
-          'réessayez, ou dictez de nouveau.';
+      _erreurRedictee = e is MoteurNonConfigure
+          ? 'Aucun moteur de transcription n\'est configuré. Votre dictée '
+                'est conservée : écrivez le texte au clavier.'
+          : 'La transcription a échoué. Votre dictée est conservée : '
+                'réessayez, ou dictez de nouveau.';
       _notifier();
       return;
     }
