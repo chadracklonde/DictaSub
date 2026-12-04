@@ -8,6 +8,10 @@
 
 Règles tenues : la vidéo est référencée (chemin ou URI), jamais copiée ni supprimée ; l'import d'un fichier projet crée de nouveaux identifiants de sous-titres et garde les temps ; une création qui échoue en cours de route retire le projet à moitié écrit ; aucun champ de clé d'API.
 
+## Sauvegarde automatique
+
+`enregistrerSousTitres`, `mettreDicteeAbri`, `enregistrerPosition`, `chargerClips`, `dossierClips`, `terminerSession` : voir `docs/integration.md`. Le moteur commun est `sauvegarde_sous_titres.dart` ; les deux dépôts (stockage, mémoire) passent les mêmes tests (`test/donnees/sauvegarde_projets_test.dart`, y compris la relance sur le même dossier).
+
 ## À confirmer sur Android (rien n'a été essayé sur un appareil)
 
 - `sqlite3_flutter_libs` fournit bien la bibliothèque SQLite native à drift, et `Stockage.ouvrir` fonctionne dans le dossier privé de l'application.

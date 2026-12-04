@@ -25,6 +25,17 @@ class ErreurTranscription implements Exception {
   String toString() => message;
 }
 
+/// Aucun moteur de transcription n'est configuré (cas de la production tant
+/// que le LOT 6 n'est pas livré, ou réglages qui n'en autorisent aucun).
+/// Ce n'est pas une panne : le sous-titre est posé avec son audio et le texte
+/// s'écrit au clavier.
+class MoteurNonConfigure extends ErreurTranscription {
+  const MoteurNonConfigure([
+    super.message = 'Aucun moteur de transcription n\'est configuré pour '
+        'l\'instant.',
+  ]);
+}
+
 /// Transcription d'un clip audio déjà écrit sur le disque (LOT 6 : moteur en
 /// ligne ou local, bascule automatique). L'écran ne connaît que cette
 /// interface.

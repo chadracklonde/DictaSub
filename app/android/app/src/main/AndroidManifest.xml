@@ -1,5 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- Envoi en ligne de l'audio dicté (transcription, LOT 6) et état du réseau. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="dictasub"
         android:name="${applicationName}"

@@ -167,6 +167,17 @@ class ControleurPrincipal extends ChangeNotifier {
   // --- État lu par l'écran ---------------------------------------------------
 
   Document get document => _edition.document;
+
+  /// Édition complète (document et historique), pour l'écran Corriger.
+  Edition get edition => _edition;
+
+  /// Reprend l'édition modifiée par l'écran Corriger (historique compris) :
+  /// le document est resynchronisé et sauvegardé.
+  void adopterEdition(Edition e) {
+    if (identical(e, _edition)) return;
+    _edition = e;
+    _apresChangement();
+  }
   bool get peutAnnuler => _edition.peutAnnuler;
   bool get peutRetablir => _edition.peutRetablir;
 
@@ -772,6 +783,12 @@ class ControleurPrincipal extends ChangeNotifier {
           );
         }
       }
+    } on MoteurNonConfigure catch (e) {
+      _definirAvis(
+        '${e.message} Le sous-titre est posé avec votre audio : écrivez le '
+        'texte au clavier.',
+        TypeAvis.info,
+      );
     } on ErreurTranscription catch (e) {
       _definirAvis(
         'Transcription impossible : ${e.message} La dictée est conservée ; '
@@ -841,6 +858,10 @@ class ControleurPrincipal extends ChangeNotifier {
     _avisType = type;
     notifyListeners();
   }
+
+  /// Signale un problème venu de l'extérieur (sauvegarde en échec, par
+  /// exemple), affiché comme une erreur au-dessus de la liste.
+  void annoncerErreur(String texte) => _definirAvis(texte, TypeAvis.erreur);
 
   /// Règle l'avis depuis l'extérieur (export simulé, par exemple).
   void annoncer(String texte) => _definirAvis(texte, TypeAvis.info);

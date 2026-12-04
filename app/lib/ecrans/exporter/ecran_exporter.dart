@@ -31,6 +31,7 @@ class EcranExporter extends StatefulWidget {
     this.chargerClips,
     this.onRetour,
     this.onVoirAlertes,
+    this.formatInitial = FormatExport.srt,
     this.seuilPassageSansSousTitreMs = seuilPassageSansSousTitreParDefautMs,
   });
 
@@ -53,6 +54,9 @@ class EcranExporter extends StatefulWidget {
   /// Ouvre la liste des sous-titres en alerte pour les corriger.
   final VoidCallback? onVoirAlertes;
 
+  /// Format proposé à l'ouverture (celui choisi dans le menu Exporter).
+  final FormatExport formatInitial;
+
   final int seuilPassageSansSousTitreMs;
 
   @override
@@ -62,7 +66,7 @@ class EcranExporter extends StatefulWidget {
 enum _Etat { repos, enCours, reussi, annule, echec }
 
 class _EtatEcranExporter extends State<EcranExporter> {
-  FormatExport _format = FormatExport.srt;
+  late FormatExport _format = widget.formatInitial;
   int _decalageMs = 0;
   _Etat _etat = _Etat.repos;
   String _message = '';
