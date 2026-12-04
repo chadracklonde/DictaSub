@@ -1,0 +1,11 @@
+name: lisibilite
+description: Alertes de lisibilité et proposition de découpage des sous-titres de DictaSub. Dart pur.
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: ^3.5.0
+dependencies:
+  characters: ^1.3.0
+dev_dependencies:
+  lints: ^5.0.0
+  test: ^1.25.0

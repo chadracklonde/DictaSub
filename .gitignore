@@ -17,3 +17,10 @@ models/
 *.mp4
 *.mov
 *.wav
+
+# Essais de transcription : clips et résultats restent hors du dépôt
+prototypes/transcription/corpus/*
+!prototypes/transcription/corpus/manifeste.exemple.csv
+prototypes/transcription/resultats/
+__pycache__/
+.pytest_cache/
