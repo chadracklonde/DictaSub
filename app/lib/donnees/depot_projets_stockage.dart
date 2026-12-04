@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:stockage/stockage.dart';
 
 import 'depot_projets.dart';
+import 'sauvegarde_sous_titres.dart';
 
 /// Vrai si la vidéo référencée est encore là. Une URI `content://` (Android)
 /// ne se teste pas par le système de fichiers : on la suppose présente, et
@@ -73,7 +74,11 @@ class _Meta {
 /// Dépôt de projets sur `packages/stockage` (drift + SQLite).
 class DepotProjetsStockage implements DepotProjets {
   DepotProjetsStockage(this._stockage, {ExisteVideo? existeVideo})
-      : _existeVideo = existeVideo ?? existeVideoParDefaut;
+      : _existeVideo = existeVideo ?? existeVideoParDefaut {
+    _moteur = MoteurSauvegarde(_PortStockage(_stockage));
+  }
+
+  late final MoteurSauvegarde _moteur;
 
   final Stockage _stockage;
   final ExisteVideo _existeVideo;
@@ -228,7 +233,10 @@ class DepotProjetsStockage implements DepotProjets {
   // ------------------------------------------------------------ suppression
 
   @override
-  Future<void> supprimer(String id) => _stockage.supprimerProjet(id);
+  Future<void> supprimer(String id) async {
+    _moteur.oublier(id);
+    await _stockage.supprimerProjet(id);
+  }
 
   // ------------------------------------------------------------ fichier projet
 
@@ -294,9 +302,130 @@ class DepotProjetsStockage implements DepotProjets {
     await _stockage.modifierProjet(id, cheminVideo: video.source);
   }
 
+  // ------------------------------------------------- sauvegarde automatique
+
+  @override
+  Directory dossierClips(String projetId) =>
+      Directory(p.join(_stockage.dossierProjet(projetId).path, 'dictees'));
+
+  @override
+  Future<void> mettreDicteeAbri(
+    String projetId, {
+    required String idDictee,
+    required String cheminAudio,
+    int? debutMs,
+    int? finMs,
+  }) async {
+    if (await _stockage.brouillon(idDictee) != null) return;
+    try {
+      await _stockage.creerBrouillon(
+        projetId,
+        id: idDictee,
+        clipSource: File(cheminAudio),
+        extension: _extension(cheminAudio),
+        debutMs: debutMs,
+        finMs: finMs,
+      );
+    } catch (e) {
+      throw ErreurDepot(CodeErreurDepot.ecriture,
+          'La dictée n\'a pas pu être mise à l\'abri ($e).');
+    }
+  }
+
+  @override
+  Future<void> enregistrerSousTitres(
+          String projetId, List<SousTitre> sousTitres) =>
+      _moteur.enregistrer(projetId, sousTitres);
+
+  @override
+  Future<void> enregistrerPosition(String projetId, int positionMs) =>
+      _stockage.enregistrerPosition(projetId, positionMs);
+
+  @override
+  Future<Map<String, Uint8List>> chargerClips(String projetId) async {
+    final res = <String, Uint8List>{};
+    for (final s in await _stockage.sousTitres(projetId)) {
+      final c = s.clipAudio;
+      if (c == null) continue;
+      final f = _stockage.fichierClip(projetId, c);
+      if (await f.exists()) res[c] = await f.readAsBytes();
+    }
+    return res;
+  }
+
+  @override
+  Future<void> terminerSession(String projetId) =>
+      _moteur.purgerCorbeille(projetId);
+
   @override
   Future<void> marquerExporte(String id) async {
     final meta = await _lireMeta(id);
     await _ecrireMeta(id, meta.avec(exporte: true));
+  }
+}
+
+/// Opérations du moteur de sauvegarde sur `packages/stockage`.
+class _PortStockage implements PortSousTitres {
+  _PortStockage(this._s);
+  final Stockage _s;
+
+  @override
+  Future<List<SousTitre>> lireStockes(String projetId) =>
+      _s.sousTitres(projetId);
+
+  @override
+  Directory dossierClips(String projetId) =>
+      Directory(p.join(_s.dossierProjet(projetId).path, 'dictees'));
+
+  @override
+  Future<bool> aBrouillon(String id) async => await _s.brouillon(id) != null;
+
+  static String _ext(File f) {
+    final e = p.extension(f.path);
+    return e.isEmpty ? 'wav' : e.substring(1);
+  }
+
+  @override
+  Future<SousTitre> ajouter(String projetId, SousTitre s,
+      {String? brouillonId, File? clip}) async {
+    if (brouillonId != null) {
+      return _s.validerBrouillon(brouillonId,
+          texte: s.texte,
+          debutMs: s.debutMs,
+          finMs: s.finMs,
+          sousTitreId: s.id);
+    }
+    return _s.ajouterSousTitre(projetId, s,
+        clipSource: clip, extension: clip == null ? 'wav' : _ext(clip));
+  }
+
+  @override
+  Future<void> corrigerTexte(String id, String texte) =>
+      _s.modifierTexte(id, texte);
+
+  @override
+  Future<void> ajusterTemps(String id, int debutMs, int finMs) =>
+      _s.modifierTemps(id, debutMs: debutMs, finMs: finMs);
+
+  @override
+  Future<SousTitre> redicter(String id,
+      {required File clip, String? brouillonId, String? texte}) async {
+    final r = await _s.redicter(id,
+        clipSource: clip, extension: _ext(clip), texte: texte);
+    if (brouillonId != null) await _s.abandonnerBrouillon(brouillonId);
+    return r;
+  }
+
+  @override
+  Future<void> retirer(String id) => _s.supprimerSousTitre(id, garderClip: true);
+
+  @override
+  File fichierClip(String projetId, String relatif) =>
+      _s.fichierClip(projetId, relatif);
+
+  @override
+  Future<void> supprimerClip(String projetId, String relatif) async {
+    final f = _s.fichierClip(projetId, relatif);
+    if (await f.exists()) await f.delete();
   }
 }

@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:formats/formats.dart'
@@ -248,4 +249,41 @@ abstract class DepotProjets {
 
   /// Note que le projet vient d'être exporté (pour l'état « exporté »).
   Future<void> marquerExporte(String id);
+
+  // ------------------------------------------------- sauvegarde automatique
+
+  /// Dossier de travail de la dictée du projet : c'est là que `DossierClips`
+  /// écrit les clips au fil de l'eau. Il est hors du dossier `clips/` que la
+  /// reprise du stockage surveille ; il disparaît avec le projet.
+  Directory dossierClips(String projetId);
+
+  /// Met une dictée à l'abri dès que son clip est complet, AVANT toute
+  /// transcription : le clip est copié dans le stockage et inscrit comme
+  /// brouillon. Idempotent pour un même [idDictee].
+  Future<void> mettreDicteeAbri(
+    String projetId, {
+    required String idDictee,
+    required String cheminAudio,
+    int? debutMs,
+    int? finMs,
+  });
+
+  /// Enregistre l'état courant des sous-titres du projet (ajout, texte,
+  /// bornes, suppression, redictée avec clip). Chaque modification est
+  /// validée tout de suite ; les appels sont mis en file. Lève [ErreurDepot]
+  /// (`ecriture`) si une opération a échoué : elle sera retentée au prochain
+  /// appel.
+  Future<void> enregistrerSousTitres(
+      String projetId, List<SousTitre> sousTitres);
+
+  /// Mémorise la position de reprise de la lecture.
+  Future<void> enregistrerPosition(String projetId, int positionMs);
+
+  /// Audios dictés des sous-titres, par chemin relatif (la valeur de
+  /// `SousTitre.clipAudio` rendue par [ouvrir]), pour le fichier projet.
+  Future<Map<String, Uint8List>> chargerClips(String projetId);
+
+  /// Fin de session d'édition : supprime les clips des sous-titres supprimés
+  /// (gardés jusque-là pour pouvoir annuler).
+  Future<void> terminerSession(String projetId);
 }
