@@ -28,6 +28,9 @@ abstract class LecteurVideo {
   /// Saute à la position [ms] (déjà bornée par l'appelant).
   Future<void> allerA(int ms);
 
+  /// Règle la vitesse de lecture (1,0 = normale). Le son suit la vitesse.
+  Future<void> reglerVitesse(double vitesse);
+
   /// Widget qui affiche l'image de la vidéo.
   Widget construireVideo(BuildContext context);
 

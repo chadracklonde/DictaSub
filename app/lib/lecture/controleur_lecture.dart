@@ -65,6 +65,7 @@ class ControleurLecture extends ChangeNotifier {
   int _pasCourtS;
   int _pasLongS;
   int _rejeuS;
+  double _vitesse = 1.0;
 
   /// Cible d'un saut en attente de confirmation par le lecteur.
   int? _cible;
@@ -85,6 +86,9 @@ class ControleurLecture extends ChangeNotifier {
   int get pasCourtS => _pasCourtS;
   int get pasLongS => _pasLongS;
   int get rejeuS => _rejeuS;
+
+  /// Vitesse de lecture demandée (1,0 = normale).
+  double get vitesse => _vitesse;
 
   LecteurVideo get lecteur => _lecteur;
 
@@ -121,6 +125,7 @@ class ControleurLecture extends ChangeNotifier {
     notifyListeners();
     try {
       await _lecteur.ouvrir(source);
+      if (_vitesse != 1.0) await _lecteur.reglerVitesse(_vitesse);
       _ouvert = true;
     } catch (e) {
       _erreur = messageOuverture(source, e);
@@ -151,6 +156,16 @@ class ControleurLecture extends ChangeNotifier {
   Future<void> pause() async {
     if (!_ouvert) return;
     await _lecteur.pause();
+  }
+
+  /// Règle la vitesse de lecture (0,25 à 4).
+  Future<void> reglerVitesse(double vitesse) async {
+    if (vitesse < 0.25 || vitesse > 4) {
+      throw ArgumentError.value(vitesse, 'vitesse', 'hors de 0,25 à 4');
+    }
+    _vitesse = vitesse;
+    notifyListeners();
+    if (_ouvert) await _lecteur.reglerVitesse(vitesse);
   }
 
   Future<void> basculer() => _enLecture ? pause() : lire();
