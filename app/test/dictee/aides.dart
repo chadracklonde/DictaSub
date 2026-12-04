@@ -7,10 +7,10 @@ import 'package:dictasub/dictee/enregistreur.dart';
 /// Un passage du signal de test.
 class Passage {
   const Passage.silence(this.secondes, {this.bruit = 0.002})
-      : voix = false,
-        amplitude = 0;
+    : voix = false,
+      amplitude = 0;
   const Passage.voix(this.secondes, {this.amplitude = 0.3, this.bruit = 0.002})
-      : voix = true;
+    : voix = true;
 
   final double secondes;
   final bool voix;
@@ -34,7 +34,8 @@ Int16List genererSignal(
       var v = (hasard.nextDouble() * 2 - 1) * p.bruit;
       if (p.voix) {
         final env = math.min(1.0, math.min(i, n - i) / (0.01 * frequence));
-        v += env *
+        v +=
+            env *
             p.amplitude *
             (math.sin(2 * math.pi * 220 * t) * 0.5 +
                 math.sin(2 * math.pi * 440 * t) * 0.3 +
@@ -65,12 +66,27 @@ class EnregistreurSimule implements Enregistreur {
   Future<Stream<Uint8List>> demarrer() async {
     if (echecDemarrage != null) throw echecDemarrage!;
     demarrages++;
-    _flux = StreamController<Uint8List>();
-    return _flux!.stream;
+    final flux = StreamController<Uint8List>();
+    _flux = flux;
+    // Ce qui a été « dit » avant que le micro soit prêt est livré au départ.
+    for (final b in _enAttente) {
+      flux.add(b);
+    }
+    _enAttente.clear();
+    return flux.stream;
   }
 
   /// Envoie de l'audio comme le ferait le micro.
-  void emettre(Uint8List octets) => _flux?.add(octets);
+  void emettre(Uint8List octets) {
+    final f = _flux;
+    if (f == null) {
+      _enAttente.add(octets);
+    } else {
+      f.add(octets);
+    }
+  }
+
+  final _enAttente = <Uint8List>[];
 
   void emettreErreur(Object e) => _flux?.addError(e);
 

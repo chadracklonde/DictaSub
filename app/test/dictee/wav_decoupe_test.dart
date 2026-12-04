@@ -35,11 +35,13 @@ void main() {
       final e = await EcrivainWav.ouvrir(f, intervalleEnTete: 4000);
       // Découpe volontairement en blocs de 1001 octets (impairs).
       for (var i = 0; i < octets.length; i += 1001) {
-        await e.ecrire(Uint8List.sublistView(
-          octets,
-          i,
-          i + 1001 > octets.length ? octets.length : i + 1001,
-        ));
+        await e.ecrire(
+          Uint8List.sublistView(
+            octets,
+            i,
+            i + 1001 > octets.length ? octets.length : i + 1001,
+          ),
+        );
       }
       await e.terminer();
       expect(decoderWav(await f.readAsBytes()).echantillons, signal);
@@ -94,21 +96,24 @@ void main() {
       expect(garde.length, r.gardes);
     });
 
-    test('la marge conserve les mots à faible attaque (aucune voix perdue)', () {
-      final signal = genererSignal([
-        const Passage.silence(1),
-        const Passage.voix(0.6),
-        const Passage.silence(0.5),
-        const Passage.voix(0.6),
-        const Passage.silence(1),
-      ]);
-      final r = analyserSilences(signal, frequence);
-      // Tout le passage parlé (1 s à 2,7 s) est dans l'intervalle gardé.
-      expect(r.debut, lessThanOrEqualTo(ech(1.0)));
-      expect(r.fin, greaterThanOrEqualTo(ech(2.7)));
-      // Le silence interne n'est pas coupé.
-      expect(r.gardes, greaterThan(ech(1.7)));
-    });
+    test(
+      'la marge conserve les mots à faible attaque (aucune voix perdue)',
+      () {
+        final signal = genererSignal([
+          const Passage.silence(1),
+          const Passage.voix(0.6),
+          const Passage.silence(0.5),
+          const Passage.voix(0.6),
+          const Passage.silence(1),
+        ]);
+        final r = analyserSilences(signal, frequence);
+        // Tout le passage parlé (1 s à 2,7 s) est dans l'intervalle gardé.
+        expect(r.debut, lessThanOrEqualTo(ech(1.0)));
+        expect(r.fin, greaterThanOrEqualTo(ech(2.7)));
+        // Le silence interne n'est pas coupé.
+        expect(r.gardes, greaterThan(ech(1.7)));
+      },
+    );
 
     test('clip entièrement parlé : rien à couper', () {
       final signal = genererSignal([const Passage.voix(2)]);
