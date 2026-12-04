@@ -41,6 +41,20 @@ class BancEssai {
     final taille = File(chemin).lengthSync();
     _noter({'etape': 'depart', 'fichier': chemin, 'taille_mo': taille / 1048576});
 
+    // Version et configuration de libmpv/FFmpeg (utile pour la licence).
+    final p = player.platform;
+    if (p is NativePlayer) {
+      final infos = <String, Object?>{'etape': 'infos_libmpv'};
+      for (final k in ['mpv-version', 'ffmpeg-version', 'mpv-configuration']) {
+        try {
+          infos[k] = await p.getProperty(k);
+        } catch (e) {
+          infos[k] = 'indisponible';
+        }
+      }
+      _noter(infos);
+    }
+
     // Ouverture : on mesure jusqu'à la connaissance de la durée.
     final chrono = Stopwatch()..start();
     final duree = Completer<Duration>();
