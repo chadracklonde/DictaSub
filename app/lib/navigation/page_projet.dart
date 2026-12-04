@@ -18,6 +18,7 @@ import '../ecrans/projets/ecran_rattachement.dart';
 import '../lecture/controleur_lecture.dart';
 import '../theme/jetons.dart';
 import '../transcription/fournisseur_moteur.dart';
+import '../onde/onde_du_projet.dart';
 import 'composants_navigation.dart';
 import 'dependances.dart';
 import 'sauvegarde_projet.dart';
@@ -56,6 +57,7 @@ class _EtatPageProjet extends State<PageProjet> with WidgetsBindingObserver {
   ControleurPrincipal? _c;
   SauvegardeProjet? _sauvegarde;
   EnregistreurExplique? _enreg;
+  OndeDuProjet? _onde;
   ControleurDictee? _dicteeCorriger;
   StreamSubscription<int>? _abonnementPosition;
   bool _quitte = false;
@@ -85,6 +87,7 @@ class _EtatPageProjet extends State<PageProjet> with WidgetsBindingObserver {
         }),
       );
     }
+    _onde?.arreter();
     lecture?.dispose();
     if (enreg != null) unawaited(enreg.liberer());
     super.dispose();
@@ -146,6 +149,16 @@ class _EtatPageProjet extends State<PageProjet> with WidgetsBindingObserver {
           : () => d.expliquerMicro!(context),
     );
     final dossier = d.depot.dossierClips(_p.id);
+    final onde = d.creerOnde(chemin);
+    if (onde is OndeDuProjet) {
+      _onde = onde;
+      final ref = await d.depot.referenceVideo(_p.id);
+      await onde.demarrer(
+        cheminPics: '${dossier.parent.path}/onde.pics',
+        tailleOctets: ref?.tailleOctets ?? 0,
+        dureeMs: lecture.dureeMs > 0 ? lecture.dureeMs : (ref?.dureeMs ?? 0),
+      );
+    }
 
     final c = ControleurPrincipal(
       titre: ouvert.resume.nom,
@@ -158,7 +171,7 @@ class _EtatPageProjet extends State<PageProjet> with WidgetsBindingObserver {
         surClipPret: (clip) => _clipPret(clip, surClip),
       ),
       transcripteur: d.transcripteur,
-      onde: d.creerOnde(chemin),
+      onde: onde,
       configLisibilite: prefs.lisibilite,
       langue: ouvert.resume.langueSource,
       edition: Edition(Document.depuis(ouvert.sousTitres)),

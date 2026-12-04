@@ -12,6 +12,7 @@ import 'navigation/dependances.dart';
 import 'reglages/coffre_cle.dart';
 import 'reglages/depot_preferences.dart';
 import 'reglages/service_reglages.dart';
+import 'onde/onde_du_projet.dart';
 import 'theme/theme_dictasub.dart';
 import 'transcription/fournisseur_moteur.dart';
 
@@ -39,8 +40,8 @@ Future<DependancesApp> assembler() async {
     transcripteur: TranscripteurSelonReglages(reglages: reglages),
     creerLecture: creerControleurMediaKit,
     creerEnregistreur: EnregistreurRecord.new,
-    // Forme d'onde réelle : à brancher (travail sur app/lib/onde/).
-    creerOnde: (_) => const SourceOndeNonBranchee(),
+    // Forme d'onde réelle : extraction en tâche de fond, cache dans le projet.
+    creerOnde: (source) => OndeDuProjet(source: source),
     expliquerMicro: expliquerMicroParDefaut,
   );
 }
