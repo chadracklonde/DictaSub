@@ -1,8 +1,29 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// Signature de production. Les secrets ne sont JAMAIS dans le dépôt : ils viennent
+// soit de `android/key.properties` (local, ignoré par git), soit de variables
+// d'environnement (intégration continue). Voir docs/signature-android.md.
+val proprietesCle = Properties().apply {
+    val fichier = rootProject.file("key.properties")
+    if (fichier.exists()) fichier.inputStream().use { load(it) }
+}
+
+fun secretSignature(propriete: String, variable: String): String? =
+    (proprietesCle.getProperty(propriete) ?: System.getenv(variable))
+        ?.takeIf { it.isNotBlank() }
+
+val keystore = secretSignature("storeFile", "ANDROID_KEYSTORE_PATH")
+val motDePasseKeystore = secretSignature("storePassword", "ANDROID_KEYSTORE_PASSWORD")
+val aliasCle = secretSignature("keyAlias", "ANDROID_KEY_ALIAS")
+val motDePasseCle = secretSignature("keyPassword", "ANDROID_KEY_PASSWORD")
+val signatureProductionDisponible =
+    keystore != null && motDePasseKeystore != null && aliasCle != null && motDePasseCle != null
 
 android {
     namespace = "dev.dictasub.dictasub"
@@ -15,8 +36,7 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "dev.dictasub.dictasub"
+            applicationId = "dev.dictasub.dictasub"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -29,11 +49,32 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (signatureProductionDisponible) {
+            create("production") {
+                storeFile = file(keystore!!)
+                storePassword = motDePasseKeystore
+                keyAlias = aliasCle
+                keyPassword = motDePasseCle
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (signatureProductionDisponible) {
+                signingConfigs.getByName("production")
+            } else {
+                logger.warn(
+                    "ATTENTION : aucune clé de production trouvée, l'APK release est signé " +
+                        "avec la clé de débogage (inutilisable pour une diffusion)."
+                )
+                signingConfigs.getByName("debug")
+            }
+            // Réduction du code (R8) désactivée pour la V1 : media_kit et record
+            // utilisent du code natif et de la réflexion, non vérifiés sur appareil.
+            isMinifyEnabled = false
+            isShrinkResources = false
         }
     }
 }

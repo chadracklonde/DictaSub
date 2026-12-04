@@ -3,7 +3,7 @@
     <!-- Envoi en ligne de l'audio dicté (transcription, LOT 6) et état du réseau. -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="dictasub"
+        android:label="DictaSub"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
