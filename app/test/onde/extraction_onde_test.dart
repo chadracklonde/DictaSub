@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:dictasub/onde/accumulateur_cretes.dart';
 import 'package:dictasub/onde/calage.dart';
 import 'package:dictasub/onde/ecrivain_pics.dart';
+import 'package:dictasub/onde/extracteur_android.dart';
 import 'package:dictasub/onde/extracteur_ffmpeg.dart';
 import 'package:dictasub/onde/extracteur_pics.dart';
 import 'package:dictasub/onde/extraction_onde.dart';
@@ -76,6 +77,11 @@ void main() {
       // -10 dB (voix forte) bien au-dessus du seuil de silence 0,1.
       expect(picEnDecimal(quantifierCrete(10362)), closeTo(0.8, 0.01));
     });
+  });
+
+  test('paquet Android : uint16 petit-boutiste décodé (côté Dart seulement)', () {
+    final p = ExtracteurAndroid.decoderPaquet(Uint8List.fromList([0, 128, 1, 0, 255, 255]));
+    expect(p, [32768, 1, 65535]);
   });
 
   group('accumulateur', () {
