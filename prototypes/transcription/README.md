@@ -18,7 +18,7 @@ Les clips et les résultats ne sont pas versionnés.
 
 ## Clés (variables d'environnement, jamais dans le dépôt)
 
-- `ELEVENLABS_API_KEY`, modèle via `ELEVENLABS_STT_MODEL` (défaut `scribe_v1`, à remplacer par l'identifiant de Scribe v3)
+- `ELEVENLABS_API_KEY`, modèle via `ELEVENLABS_STT_MODEL` (défaut `scribe_v3`)
 - `OPENAI_API_KEY`, modèle via `OPENAI_STT_MODEL` (défaut `gpt-4o-transcribe`, à confirmer)
 
 ## Utilisation

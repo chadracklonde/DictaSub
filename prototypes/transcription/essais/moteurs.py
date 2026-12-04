@@ -77,7 +77,7 @@ class Scribe(_EnLigne):
 
     def _appel(self, clip, langue):
         import requests
-        modele = os.environ.get("ELEVENLABS_STT_MODEL", "scribe_v1")  # à confirmer pour Scribe v3
+        modele = os.environ.get("ELEVENLABS_STT_MODEL", "scribe_v3")  # identifiant confirmé dans la documentation ElevenLabs
         data = {"model_id": modele}
         if langue:
             data["language_code"] = _ISO3[langue]
