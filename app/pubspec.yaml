@@ -73,6 +73,7 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   archive: ^4.7.1
   shared_preferences_platform_interface: ^2.4.2
+  flutter_launcher_icons: ^0.14.4
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -115,3 +116,13 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# Icône de l'application (sources dans assets/icone/). Régénérer avec :
+#   dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/icone/icone.png"
+  adaptive_icon_background: "#0F1115"
+  adaptive_icon_foreground: "assets/icone/avant_plan.png"
+  adaptive_icon_monochrome: "assets/icone/monochrome.png"
