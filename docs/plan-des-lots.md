@@ -81,6 +81,8 @@ Version du 3 décembre 2026. Le découpage suit l'ordre de travail de `CLAUDE.md
 
 Couper et fusionner les sous-titres (EF14), incrustation dans la vidéo avec FFmpeg (EF17), glossaire, modèles hors ligne légers, retranscription au retour du réseau, styles et formats.
 
+**Idée à décider : transcription automatique de l'audio d'origine (français et anglais).** Générer des sous-titres à partir de la bande-son de la vidéo pour les contenus en français et en anglais, puis les corriger comme les autres. Réserve : cela enverrait l'audio de la vidéo en ligne, ce qui contredit la règle de `CLAUDE.md` « seul l'audio dicté peut être envoyé en ligne ». Une décision explicite est donc requise avant toute implémentation (variante locale seule possible avec Whisper). Le point d'extension est décrit dans `docs/integration.md` ; rien n'est codé.
+
 ## Dépendances
 
 - Le LOT 1 conditionne les lots 4 et 6 (choix des moteurs).
