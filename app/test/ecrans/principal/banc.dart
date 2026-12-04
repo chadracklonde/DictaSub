@@ -11,6 +11,7 @@ import 'package:dictasub/onde/source_onde_simulee.dart';
 import 'package:edition/edition.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:horodatage/horodatage.dart';
+import 'package:lisibilite/lisibilite.dart';
 import 'package:modele/modele.dart';
 
 import '../../dictee/aides.dart' as aides;
@@ -47,6 +48,7 @@ class Banc {
     List<String> textes = const ['Ceci est la traduction dictée du passage.'],
     Duration delaiTranscription = Duration.zero,
     int dureeMs = 90000,
+    ConfigurationLisibilite config = const ConfigurationLisibilite(),
   }) async {
     final b = Banc._();
     b.tmp = Directory.systemTemp.createTempSync('dictasub_principal');
@@ -72,6 +74,7 @@ class Banc {
       ),
       transcripteur: b.transcripteur,
       onde: const SourceOndeSimulee(),
+      configLisibilite: config,
       connexion: b.connexion,
       edition: Edition(Document.depuis(sousTitres)),
       genererId: () => 'n${++b._n}',
