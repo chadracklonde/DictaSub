@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:formats/formats.dart' show CodeErreurProjet, ErreurProjet;
 import 'package:material_ui/material_ui.dart';
 
@@ -40,7 +42,7 @@ class EcranProjets extends StatefulWidget {
   final SelecteurDocument selecteurDocument;
 
   /// Appelé quand on touche un projet dont la vidéo est présente.
-  final void Function(ResumeProjet projet) surOuvrirProjet;
+  final FutureOr<void> Function(ResumeProjet projet) surOuvrirProjet;
   final VoidCallback? surReglages;
 
   /// Appelle `depot.recuperer()` une fois au lancement de l'écran.
@@ -197,7 +199,8 @@ class _EtatEcranProjets extends State<EcranProjets> {
 
   Future<void> _ouvrir(ResumeProjet p) async {
     if (p.etat != EtatProjet.videoAReattacher) {
-      widget.surOuvrirProjet(p);
+      await widget.surOuvrirProjet(p);
+      if (mounted) await _charger(silencieux: true);
       return;
     }
     final texte = await Navigator.of(context).push<String>(

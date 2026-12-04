@@ -5,11 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import '../reglages/aides_reglages.dart';
 
 class _Moteur implements FournisseurMoteur {
-  _Moteur(this.mode, {this.panne, this.pret = true});
+  _Moteur(this.mode, {this.panne});
   @override
   final ModeTranscription mode;
   final ErreurTranscription? panne;
-  final bool pret;
+  final bool pret = true;
   int appels = 0;
 
   @override

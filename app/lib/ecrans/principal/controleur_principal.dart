@@ -167,6 +167,17 @@ class ControleurPrincipal extends ChangeNotifier {
   // --- État lu par l'écran ---------------------------------------------------
 
   Document get document => _edition.document;
+
+  /// Édition complète (document et historique), pour l'écran Corriger.
+  Edition get edition => _edition;
+
+  /// Reprend l'édition modifiée par l'écran Corriger (historique compris) :
+  /// le document est resynchronisé et sauvegardé.
+  void adopterEdition(Edition e) {
+    if (identical(e, _edition)) return;
+    _edition = e;
+    _apresChangement();
+  }
   bool get peutAnnuler => _edition.peutAnnuler;
   bool get peutRetablir => _edition.peutRetablir;
 

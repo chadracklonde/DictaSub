@@ -27,7 +27,19 @@ abstract final class _Zones {
 /// Tout passe par le [ControleurPrincipal] fourni : lecture, dictée,
 /// transcription et forme d'onde sont injectables, donc simulables.
 class EcranPrincipal extends StatelessWidget {
-  const EcranPrincipal({super.key, required this.controleur, this.surExporter});
+  const EcranPrincipal({
+    super.key,
+    required this.controleur,
+    this.surExporter,
+    this.surCorrigerComplet,
+    this.surRetour,
+  });
+
+  /// Accès à l'écran Corriger complet depuis le panneau de correction.
+  final void Function(String id)? surCorrigerComplet;
+
+  /// Retour à la liste des projets (flèche de la barre de titre).
+  final VoidCallback? surRetour;
 
   final ControleurPrincipal controleur;
 
@@ -50,7 +62,12 @@ class EcranPrincipal extends StatelessWidget {
               return SingleChildScrollView(
                 child: SizedBox(
                   height: h,
-                  child: _Corps(controleur: controleur, surExporter: surExporter),
+                  child: _Corps(
+                    controleur: controleur,
+                    surExporter: surExporter,
+                    surCorrigerComplet: surCorrigerComplet,
+                    surRetour: surRetour,
+                  ),
                 ),
               );
             },
@@ -108,7 +125,15 @@ class _Raccourcis extends StatelessWidget {
 }
 
 class _Corps extends StatefulWidget {
-  const _Corps({required this.controleur, required this.surExporter});
+  const _Corps({
+    required this.controleur,
+    required this.surExporter,
+    this.surCorrigerComplet,
+    this.surRetour,
+  });
+
+  final void Function(String id)? surCorrigerComplet;
+  final VoidCallback? surRetour;
 
   final ControleurPrincipal controleur;
   final void Function(String format)? surExporter;
@@ -148,6 +173,7 @@ class _EtatCorps extends State<_Corps> {
                     controleur: c,
                     menuOuvert: _menuExport,
                     surExport: () => setState(() => _menuExport = !_menuExport),
+                    surRetour: widget.surRetour,
                   ),
                 ),
                 SizedBox(height: _Zones.video, child: _ZoneVideo(controleur: c)),
@@ -177,7 +203,12 @@ class _EtatCorps extends State<_Corps> {
                     ),
                   ),
                 ),
-                Expanded(child: ZoneListe(controleur: c)),
+                Expanded(
+                  child: ZoneListe(
+                    controleur: c,
+                    surCorrigerComplet: widget.surCorrigerComplet,
+                  ),
+                ),
                 PiedDictee(controleur: c),
               ],
             ),
@@ -236,11 +267,13 @@ class _BarreTitre extends StatelessWidget {
     required this.controleur,
     required this.menuOuvert,
     required this.surExport,
+    this.surRetour,
   });
 
   final ControleurPrincipal controleur;
   final bool menuOuvert;
   final VoidCallback surExport;
+  final VoidCallback? surRetour;
 
   @override
   Widget build(BuildContext context) {
@@ -250,6 +283,14 @@ class _BarreTitre extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: Jetons.marge),
       child: Row(
         children: [
+          if (surRetour != null)
+            Touche(
+              libelle: 'Retour aux projets',
+              largeur: Jetons.cibleMin,
+              surAppui: surRetour,
+              couleurBord: Colors.transparent,
+              enfant: const Icon(Icons.arrow_back, size: Jetons.margeLarge + 4),
+            ),
           Expanded(
             child: Semantics(
               header: true,

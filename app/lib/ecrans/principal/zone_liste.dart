@@ -9,7 +9,10 @@ import 'touche.dart';
 /// Zone qui occupe le milieu de l'écran : message, liste des sous-titres ou
 /// panneau de correction, et question de la règle d'horodatage.
 class ZoneListe extends StatelessWidget {
-  const ZoneListe({super.key, required this.controleur});
+  const ZoneListe({super.key, required this.controleur, this.surCorrigerComplet});
+
+  /// Ouvre l'écran Corriger complet (découpage, conflits) pour ce sous-titre.
+  final void Function(String id)? surCorrigerComplet;
 
   final ControleurPrincipal controleur;
 
@@ -28,7 +31,11 @@ class ZoneListe extends StatelessWidget {
         ),
         children: [
           if (demande != null) _CarteDecision(demande: demande),
-          PanneauCorrection(key: ValueKey(c.idEdition), controleur: c),
+          PanneauCorrection(
+            key: ValueKey(c.idEdition),
+            controleur: c,
+            surCorrigerComplet: surCorrigerComplet,
+          ),
         ],
       );
     }
@@ -289,7 +296,13 @@ class _CarteDecision extends StatelessWidget {
 /// Panneau de correction d'un sous-titre (EF12, EF13) : le texte change, les
 /// bornes jamais.
 class PanneauCorrection extends StatefulWidget {
-  const PanneauCorrection({super.key, required this.controleur});
+  const PanneauCorrection({
+    super.key,
+    required this.controleur,
+    this.surCorrigerComplet,
+  });
+
+  final void Function(String id)? surCorrigerComplet;
 
   final ControleurPrincipal controleur;
 
@@ -447,6 +460,24 @@ class _EtatPanneauCorrection extends State<PanneauCorrection> {
             ),
           ],
         ),
+        if (widget.surCorrigerComplet != null) ...[
+          const SizedBox(height: Jetons.marge / 3),
+          Touche(
+            libelle: 'Régler en détail : découper, bornes, conflits',
+            hauteur: Jetons.cibleMin,
+            couleurBord: Colors.transparent,
+            surAppui: c.enRegistrement || c.enSauvegarde
+                ? null
+                : () {
+                    c.validerBrouillon();
+                    widget.surCorrigerComplet!(s.id);
+                  },
+            enfant: Text(
+              'Régler en détail : découper, bornes, conflits',
+              style: theme.textTheme.bodySmall!.copyWith(color: Jetons.accent),
+            ),
+          ),
+        ],
       ],
     );
   }
