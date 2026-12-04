@@ -6,6 +6,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   flutter_secure_storage_windows
   media_kit_libs_windows_video
   record_windows
+  sqlite3_flutter_libs
   url_launcher_windows
   share_plus
   media_kit_video
