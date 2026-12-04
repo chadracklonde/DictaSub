@@ -42,6 +42,8 @@ dependencies:
   path_provider: ^2.1.6
   modele:
     path: ../packages/modele
+  horodatage:
+    path: ../packages/horodatage
   android_file_picker: ^2.2.2
 
 dev_dependencies:
