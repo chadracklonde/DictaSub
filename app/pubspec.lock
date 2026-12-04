@@ -113,6 +113,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.8.1"
+  edition:
+    dependency: "direct main"
+    description:
+      path: "../packages/edition"
+      relative: true
+    source: path
+    version: "0.1.0"
   fake_async:
     dependency: transitive
     description:
@@ -316,6 +323,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "6.1.0"
+  lisibilite:
+    dependency: "direct main"
+    description:
+      path: "../packages/lisibilite"
+      relative: true
+    source: path
+    version: "0.1.0"
   listen:
     dependency: transitive
     description:
