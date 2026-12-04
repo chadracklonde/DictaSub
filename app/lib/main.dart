@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:media_kit/media_kit.dart';
 
-import 'essai_lecteur/page_essai_lecteur.dart';
+import 'ecran_prototype.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -22,7 +22,7 @@ class DictaSubApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
         useMaterial3: true,
       ),
-      home: const PageEssaiLecteur(),
+      home: const EcranPrototype(),
     );
   }
 }
